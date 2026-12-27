@@ -20,6 +20,7 @@ const dinero = (n, moneda = actual.moneda) => new Intl.NumberFormat("es-ES", {
   style: "currency", currency: moneda, currencyDisplay: moneda === actual.moneda ? "narrowSymbol" : "symbol"
 }).format(n);
 const fecha = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const fechaCorta = (iso) => `${iso.slice(8)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
 const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
 const hoy = () => new Date().toLocaleDateString("sv-SE");
 const suma = (lista) => lista.reduce((s, g) => s + (g.convertido ?? g.monto), 0); // en la moneda del viaje
@@ -46,8 +47,8 @@ function mostrarViajes() {
   $("vista-viajes").hidden = false;
   $("carpetas").replaceChildren(...viajes.map((v) => {
     const b = crear("button");
-    b.append(crear("strong", "📁 " + v.nombre));
-    b.append(crear("div", `${fecha(v.inicio)} – ${fecha(v.fin)}`, "suave"));
+    b.append(crear("strong", v.nombre));
+    b.append(crear("div", `${fechaCorta(v.inicio)} – ${fechaCorta(v.fin)}`, "suave"));
     b.onclick = () => abrir(v);
     return b;
   }));
@@ -262,7 +263,7 @@ $("archivo").onchange = async () => {
   mostrarViajes();
 };
 $("borrar-viaje").onclick = () => {
-  if (!confirm(`¿Borrar el viaje "${actual.nombre}" y todos sus gastos?`)) return;
+  if (!confirm(`¿Borrar el viaje "${actual.nombre.toUpperCase()}" y todos sus gastos?`)) return;
   viajes.splice(viajes.indexOf(actual), 1);
   guardar(); mostrarViajes();
 };

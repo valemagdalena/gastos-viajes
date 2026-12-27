@@ -3,16 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mis viajes</title>
+  <title>TripBud</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
   <main>
     <section id="vista-viajes">
-      <h1>✈️ Mis viajes</h1>
+      <h1>TRIPBUD</h1>
       <div class="inicio">
       <div id="carpetas" class="carpetas"></div>
+      <div class="lado">
+      <img class="bilu" src="img/bilu.svg" width="236" height="208" alt="Bilu, la mascota billetera">
+      <p class="saludo">¿Creamos un nuevo viaje?</p>
       <form id="form-viaje" class="tarjeta">
         <h2>Nuevo viaje</h2>
         <label>Destino <input id="v-nombre" required placeholder="Vietnam"></label>
@@ -31,6 +34,7 @@
         <button>Crear viaje</button>
       </form>
       </div>
+      </div>
       <div class="copia">
         <h2>Copia de seguridad</h2>
         <p class="suave">Guarda una copia de vez en cuando, por si cambias de teléfono o se borran los datos.</p>
@@ -43,7 +47,7 @@
     </section>
 
     <section id="vista-viaje" hidden>
-      <button id="volver" class="secundario">← Mis viajes</button>
+      <button id="volver" class="secundario">← Inicio</button>
       <h1 id="titulo"></h1>
       <p id="fechas" class="suave"></p>
       <div class="resumen">

@@ -5,7 +5,7 @@ body { margin: 0; background: var(--beige); color: var(--marron); font: 16px/1.4
 main { max-width: 860px; margin: auto; padding: 16px; }
 .tarjeta { background: var(--claro); border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px #0001; }
 .suave { color: #6d5450; }
-#vista-viajes h1 { text-align: center; font-size: 2.75rem; margin: 24px 0 32px; }
+#vista-viajes h1 { text-align: center; letter-spacing: .15em; font-size: clamp(2.25rem, 10vw, 3rem); margin: 24px 0 32px; }
 h2 { font-size: 1.1rem; margin: 12px 0 8px; }
 form { display: grid; gap: 10px; }
 label { display: grid; gap: 4px; font-size: .9rem; }
@@ -13,13 +13,16 @@ input, select, button { font: inherit; padding: 9px; border-radius: 8px; border:
 button { background: var(--rosado); border: 0; cursor: pointer; font-weight: 600; }
 button.secundario { background: transparent; border: 1px solid var(--marron); }
 .botones { display: flex; gap: 8px; }
-.inicio { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
-@media (max-width: 640px) { .inicio { grid-template-columns: 1fr; } }
+.inicio { display: grid; grid-template-columns: minmax(130px, 2fr) 3fr; gap: 12px; align-items: start; }
+.lado, .lado form, .lado input, .lado select { min-width: 0; }
+.lado input, .lado select { width: 100%; }
+.bilu { display: block; width: 100%; max-width: 200px; height: auto; margin: 0 auto 8px; }
+.saludo { text-align: center; font-weight: 700; margin: 0 0 12px; }
 .carpetas { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
 .carpetas p { margin: 0; }
-.carpetas button { background: var(--claro); border-left: 6px solid var(--rosado); text-align: left; padding: 16px; box-shadow: 0 1px 3px #0001; font-weight: 400; }
-.carpetas strong { display: block; font-size: 19px; font-weight: 700; }
-.carpetas .suave { white-space: nowrap; font-size: 13px; margin-top: 4px; }
+.carpetas button { background: var(--claro); border-left: 6px solid var(--rosado); text-align: left; padding: 12px 10px; box-shadow: 0 1px 3px #0001; font-weight: 400; }
+.carpetas strong { display: block; font-size: clamp(16px, 4.2vw, 19px); font-weight: 700; text-transform: uppercase; overflow-wrap: anywhere; }
+.carpetas .suave { white-space: nowrap; font-size: 11px; margin-top: 4px; }
 .resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .resumen .tarjeta { display: grid; align-content: start; }
 .resumen strong { font-size: 1.6rem; overflow-wrap: anywhere; }
