@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TripBud</title>
+  <link rel="icon" type="image/png" href="img/icono-192.png">
+  <link rel="apple-touch-icon" href="img/icono-180.png">
+  <meta name="apple-mobile-web-app-title" content="TripBud">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="estilos.css">
 </head>
@@ -12,7 +16,6 @@
     <section id="vista-viajes">
       <h1>TRIPBUD</h1>
       <div class="inicio">
-      <div id="carpetas" class="carpetas"></div>
       <div class="lado">
       <img class="bilu" src="img/bilu.svg" width="236" height="208" alt="Bilu, la mascota billetera">
       <p class="saludo">¿Creamos un nuevo viaje?</p>
@@ -33,6 +36,10 @@
         </label>
         <button>Crear viaje</button>
       </form>
+      </div>
+      <div class="pasados">
+        <h2>Mis viajes pasados</h2>
+        <div id="carpetas" class="carpetas"></div>
       </div>
       </div>
       <div class="copia">
@@ -62,9 +69,9 @@
         <label>Moneda del pago <select id="g-moneda"></select></label>
         <label id="caja-convertido" hidden><span id="texto-convertido"></span>
           <input id="g-convertido" type="number" min="0.01" step="0.01"></label>
-        <label>Categoría <select id="g-categoria"></select></label>
+        <fieldset><legend>Categoría</legend><div id="g-categoria" class="categorias"></div></fieldset>
         <label>Fecha <input id="g-fecha" type="date" required></label>
-        <label>Pago <select id="g-pago"><option>Tarjeta de crédito</option><option>Efectivo</option></select></label>
+        <fieldset><legend>Pago</legend><div id="g-pago" class="categorias"></div></fieldset>
         <div class="botones">
           <button id="guardar">Agregar</button>
           <button type="button" id="cancelar" class="secundario">Cancelar</button>

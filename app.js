@@ -1,16 +1,24 @@
 const CATEGORIAS = {
   "Transporte": "🚌", "Restaurante": "🍽️", "Alojamiento": "🏨", "Shopping": "🛍️",
   "Actividades": "🎟️", "Supermercado": "🛒", "Tragos y alcohol": "🍹", "Café": "☕",
-  "Vuelos": "✈️", "Entretenimiento": "🎭", "Propinas": "🪙", "Lavandería": "🧺",
-  "Salud y farmacia": "💊"
+  "Vuelos": "✈️", "Salud y farmacia": "💊", "Lavandería": "🧺", "Otros": "📦"
 };
 // Un color fijo por categoría, en el mismo orden de CATEGORIAS.
 const COLORES = ["#2563eb", "#ea580c", "#7c3aed", "#db2777", "#16a34a", "#65a30d", "#be123c",
-  "#92400e", "#0891b2", "#c026d3", "#eab308", "#64748b", "#0d9488"];
+  "#92400e", "#0891b2", "#0d9488", "#c026d3", "#64748b"];
 const color = (c) => COLORES[Object.keys(CATEGORIAS).indexOf(c)];
+const PAGOS = { "Tarjeta": "💳", "Dinero": "💵" };
+const PAGOS_ANTIGUOS = { "Tarjeta de crédito": "Tarjeta", "Efectivo": "Dinero" };
+// Categorías que ya no existen: sus gastos pasan a "Otros".
+const ANTIGUAS = ["Propinas", "Entretenimiento"];
+const normalizar = (lista) => lista.forEach((v) => v.gastos.forEach((g) => {
+  if (ANTIGUAS.includes(g.categoria)) g.categoria = "Otros";
+  g.pago = PAGOS_ANTIGUOS[g.pago] ?? g.pago;
+}));
 const CLAVE = "gastos-viajes";
 const $ = (id) => document.getElementById(id);
 let viajes = JSON.parse(localStorage.getItem(CLAVE) || "[]");
+normalizar(viajes);
 let actual = null;   // viaje abierto
 let editando = null; // gasto que se está editando
 
@@ -20,7 +28,6 @@ const dinero = (n, moneda = actual.moneda) => new Intl.NumberFormat("es-ES", {
   style: "currency", currency: moneda, currencyDisplay: moneda === actual.moneda ? "narrowSymbol" : "symbol"
 }).format(n);
 const fecha = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const fechaCorta = (iso) => `${iso.slice(8)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
 const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
 const hoy = () => new Date().toLocaleDateString("sv-SE");
 const suma = (lista) => lista.reduce((s, g) => s + (g.convertido ?? g.monto), 0); // en la moneda del viaje
@@ -48,7 +55,7 @@ function mostrarViajes() {
   $("carpetas").replaceChildren(...viajes.map((v) => {
     const b = crear("button");
     b.append(crear("strong", v.nombre));
-    b.append(crear("div", `${fechaCorta(v.inicio)} – ${fechaCorta(v.fin)}`, "suave"));
+    b.append(crear("div", `${fecha(v.inicio)} – ${fecha(v.fin)}`, "suave"));
     b.onclick = () => abrir(v);
     return b;
   }));
@@ -122,7 +129,9 @@ function limpiarFormulario() {
 
 function editar(g) {
   editando = g;
-  for (const c of ["titulo", "monto", "categoria", "fecha", "pago"]) $("g-" + c).value = g[c];
+  for (const c of ["titulo", "monto", "fecha"]) $("g-" + c).value = g[c];
+  $("form-gasto").elements.categoria.value = g.categoria;
+  $("form-gasto").elements.pago.value = g.pago;
   $("g-moneda").value = g.moneda ?? actual.moneda;
   $("g-convertido").value = g.convertido ?? "";
   convertidoManual = true;
@@ -194,7 +203,19 @@ function pintar() {
   }));
 }
 
-for (const [c, e] of Object.entries(CATEGORIAS)) $("g-categoria").add(new Option(`${e} ${c}`, c));
+function crearCuadros(contenedor, grupo, opciones) {
+  for (const [valor, emoji] of Object.entries(opciones)) {
+    const cuadro = crear("label", "", "cuadro"), opcion = crear("input");
+    opcion.type = "radio";
+    opcion.name = grupo;
+    opcion.value = valor;
+    opcion.required = true;
+    cuadro.append(opcion, crear("span", emoji, "emoji"), crear("span", valor));
+    $(contenedor).append(cuadro);
+  }
+}
+crearCuadros("g-categoria", "categoria", CATEGORIAS);
+crearCuadros("g-pago", "pago", PAGOS);
 
 for (const o of $("v-moneda").options) $("g-moneda").add(new Option(o.text, o.value));
 $("g-moneda").onchange = () => { convertidoManual = false; actualizarConvertido(); };
@@ -217,7 +238,9 @@ $("form-viaje").onsubmit = (ev) => {
 $("form-gasto").onsubmit = (ev) => {
   ev.preventDefault();
   const g = {};
-  for (const c of ["titulo", "monto", "categoria", "fecha", "pago"]) g[c] = $("g-" + c).value;
+  for (const c of ["titulo", "monto", "fecha"]) g[c] = $("g-" + c).value;
+  g.categoria = $("form-gasto").elements.categoria.value;
+  g.pago = $("form-gasto").elements.pago.value;
   g.monto = Number(g.monto);
   g.moneda = $("g-moneda").value;
   g.convertido = g.moneda === actual.moneda ? null : Number($("g-convertido").value);
@@ -247,7 +270,7 @@ $("exportar").onclick = async () => {
 
 const copiaValida = (datos) => Array.isArray(datos) && datos.every((v) =>
   v && v.nombre && v.inicio && v.fin && v.moneda && Array.isArray(v.gastos) &&
-  v.gastos.every((g) => g && g.titulo && g.fecha && g.categoria in CATEGORIAS && Number.isFinite(g.monto)));
+  v.gastos.every((g) => g && g.titulo && g.fecha && (g.categoria in CATEGORIAS || ANTIGUAS.includes(g.categoria)) && Number.isFinite(g.monto)));
 
 $("importar").onclick = () => $("archivo").click();
 $("archivo").onchange = async () => {
@@ -259,6 +282,7 @@ $("archivo").onchange = async () => {
   if (!copiaValida(datos)) return alert("Ese archivo no es una copia de esta app.");
   if (viajes.length && !confirm(`Se reemplazarán tus ${viajes.length} viajes actuales por los ${datos.length} de la copia. ¿Continuar?`)) return;
   viajes = datos;
+  normalizar(viajes);
   guardar();
   mostrarViajes();
 };

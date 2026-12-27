@@ -13,7 +13,8 @@ input, select, button { font: inherit; padding: 9px; border-radius: 8px; border:
 button { background: var(--rosado); border: 0; cursor: pointer; font-weight: 600; }
 button.secundario { background: transparent; border: 1px solid var(--marron); }
 .botones { display: flex; gap: 8px; }
-.inicio { display: grid; grid-template-columns: minmax(130px, 2fr) 3fr; gap: 12px; align-items: start; }
+.inicio { display: grid; grid-template-columns: minmax(0, 420px); justify-content: center; gap: 12px; }
+.pasados h2 { text-align: center; }
 .lado, .lado form, .lado input, .lado select { min-width: 0; }
 .lado input, .lado select { width: 100%; }
 .bilu { display: block; width: 100%; max-width: 200px; height: auto; margin: 0 auto 8px; }
@@ -22,7 +23,7 @@ button.secundario { background: transparent; border: 1px solid var(--marron); }
 .carpetas p { margin: 0; }
 .carpetas button { background: var(--claro); border-left: 6px solid var(--rosado); text-align: left; padding: 12px 10px; box-shadow: 0 1px 3px #0001; font-weight: 400; }
 .carpetas strong { display: block; font-size: clamp(16px, 4.2vw, 19px); font-weight: 700; text-transform: uppercase; overflow-wrap: anywhere; }
-.carpetas .suave { white-space: nowrap; font-size: 11px; margin-top: 4px; }
+.carpetas .suave { white-space: nowrap; font-size: 13px; margin-top: 4px; }
 .resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .resumen .tarjeta { display: grid; align-content: start; }
 .resumen strong { font-size: 1.6rem; overflow-wrap: anywhere; }
@@ -38,3 +39,12 @@ button.secundario { background: transparent; border: 1px solid var(--marron); }
 button.mas { display: block; width: 64px; height: 64px; border-radius: 50%; margin: 8px auto 16px; padding: 0; font-size: 2.25rem; line-height: 1; font-weight: 400; }
 .copia { text-align: center; margin-top: 24px; }
 .copia .botones { justify-content: center; flex-wrap: wrap; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { font-size: .9rem; padding: 0; margin-bottom: 6px; }
+.categorias { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cuadro { position: relative; width: calc((100% - 16px) / 3); min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; text-align: center; font-size: .75rem; line-height: 1.2; background: #fff; border: 2px solid #d9c9c0; border-radius: 12px; cursor: pointer; }
+.cuadro input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.cuadro .emoji { font-size: 1.35rem; }
+.cuadro:has(input:checked) { background: var(--rosado); border-color: var(--marron); font-weight: 700; }
+.cuadro:has(input:focus-visible) { outline: 3px solid var(--marron); outline-offset: 2px; }
+#form-gasto .botones { justify-content: center; margin-top: 16px; }
