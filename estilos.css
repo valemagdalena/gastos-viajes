@@ -48,3 +48,5 @@ legend { font-size: .9rem; padding: 0; margin-bottom: 6px; }
 .cuadro:has(input:checked) { background: var(--rosado); border-color: var(--marron); font-weight: 700; }
 .cuadro:has(input:focus-visible) { outline: 3px solid var(--marron); outline-offset: 2px; }
 #form-gasto .botones { justify-content: center; margin-top: 16px; }
+.pago { display: block; font-size: .75rem; color: #6d5450; }
+button.secundario#borrar-viaje { display: block; margin: 20px auto; background: #c62828; border-color: #c62828; color: #fff; }

@@ -23,10 +23,16 @@ let actual = null;   // viaje abierto
 let editando = null; // gasto que se está editando
 
 const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(viajes));
-// La moneda del viaje se muestra con su signo ($, €, ₫); las demás, con su código.
-const dinero = (n, moneda = actual.moneda) => new Intl.NumberFormat("es-ES", {
-  style: "currency", currency: moneda, currencyDisplay: moneda === actual.moneda ? "narrowSymbol" : "symbol"
-}).format(n);
+// El signo va antes del monto. La moneda del viaje se muestra con su signo ($, €, ₫);
+// las demás, con su código, para no confundirlas.
+const dinero = (n, moneda = actual.moneda) => {
+  const signo = new Intl.NumberFormat("es-ES", {
+    style: "currency", currency: moneda, currencyDisplay: moneda === actual.moneda ? "narrowSymbol" : "symbol"
+  }).formatToParts(0).find((p) => p.type === "currency").value;
+  const decimales = new Intl.NumberFormat("es-ES", { style: "currency", currency: moneda }).resolvedOptions().maximumFractionDigits;
+  const numero = n.toLocaleString("es-ES", { minimumFractionDigits: decimales, maximumFractionDigits: decimales, useGrouping: "always" });
+  return signo + (/[A-Z]$/.test(signo) ? " " : "") + numero;
+};
 const fecha = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
 const hoy = () => new Date().toLocaleDateString("sv-SE");
@@ -185,8 +191,9 @@ function pintar() {
     for (const [c, lista] of Object.entries(agrupar([...porDia[d]].reverse(), "categoria"))) {
       caja.append(crear("p", `${CATEGORIAS[c]} ${c}`, "grupo"));
       for (const g of lista) {
-        const f = fila(`${g.titulo} · ${g.pago}`, g.convertido ? `${dinero(g.monto, g.moneda)} → ${dinero(g.convertido)}` : dinero(g.monto));
+        const f = fila(g.titulo, g.convertido ? `${dinero(g.monto, g.moneda)} → ${dinero(g.convertido)}` : dinero(g.monto));
         const lapiz = crear("button", "✏️"), basura = crear("button", "🗑️");
+        f.firstChild.append(crear("small", g.pago, "pago"));
         lapiz.title = "Editar";
         basura.title = "Borrar";
         lapiz.onclick = () => editar(g);
