@@ -228,6 +228,39 @@ $("form-gasto").onsubmit = (ev) => {
 $("cancelar").onclick = limpiarFormulario;
 $("abrir-gasto").onclick = () => { mostrarFormulario(true); $("g-titulo").focus(); };
 $("volver").onclick = mostrarViajes;
+
+$("exportar").onclick = async () => {
+  const nombre = `copia-gastos-viajes-${hoy()}.json`;
+  const archivo = new File([JSON.stringify(viajes)], nombre, { type: "text/plain" });
+  // En el teléfono se abre el menú de compartir (Archivos, Drive, correo...).
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [archivo] })) {
+    try { return await navigator.share({ files: [archivo] }); }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const enlace = crear("a");
+  enlace.href = URL.createObjectURL(archivo);
+  enlace.download = nombre;
+  enlace.click();
+  setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+};
+
+const copiaValida = (datos) => Array.isArray(datos) && datos.every((v) =>
+  v && v.nombre && v.inicio && v.fin && v.moneda && Array.isArray(v.gastos) &&
+  v.gastos.every((g) => g && g.titulo && g.fecha && g.categoria in CATEGORIAS && Number.isFinite(g.monto)));
+
+$("importar").onclick = () => $("archivo").click();
+$("archivo").onchange = async () => {
+  const archivo = $("archivo").files[0];
+  $("archivo").value = "";
+  if (!archivo) return;
+  let datos;
+  try { datos = JSON.parse(await archivo.text()); } catch { datos = null; }
+  if (!copiaValida(datos)) return alert("Ese archivo no es una copia de esta app.");
+  if (viajes.length && !confirm(`Se reemplazarán tus ${viajes.length} viajes actuales por los ${datos.length} de la copia. ¿Continuar?`)) return;
+  viajes = datos;
+  guardar();
+  mostrarViajes();
+};
 $("borrar-viaje").onclick = () => {
   if (!confirm(`¿Borrar el viaje "${actual.nombre}" y todos sus gastos?`)) return;
   viajes.splice(viajes.indexOf(actual), 1);
