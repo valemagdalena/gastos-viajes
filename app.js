@@ -1,0 +1,237 @@
+const CATEGORIAS = {
+  "Transporte": "🚌", "Restaurante": "🍽️", "Alojamiento": "🏨", "Shopping": "🛍️",
+  "Actividades": "🎟️", "Supermercado": "🛒", "Tragos y alcohol": "🍹", "Café": "☕",
+  "Vuelos": "✈️", "Entretenimiento": "🎭", "Propinas": "🪙", "Lavandería": "🧺",
+  "Salud y farmacia": "💊"
+};
+// Un color fijo por categoría, en el mismo orden de CATEGORIAS.
+const COLORES = ["#2563eb", "#ea580c", "#7c3aed", "#db2777", "#16a34a", "#65a30d", "#be123c",
+  "#92400e", "#0891b2", "#c026d3", "#eab308", "#64748b", "#0d9488"];
+const color = (c) => COLORES[Object.keys(CATEGORIAS).indexOf(c)];
+const CLAVE = "gastos-viajes";
+const $ = (id) => document.getElementById(id);
+let viajes = JSON.parse(localStorage.getItem(CLAVE) || "[]");
+let actual = null;   // viaje abierto
+let editando = null; // gasto que se está editando
+
+const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(viajes));
+// La moneda del viaje se muestra con su signo ($, €, ₫); las demás, con su código.
+const dinero = (n, moneda = actual.moneda) => new Intl.NumberFormat("es-ES", {
+  style: "currency", currency: moneda, currencyDisplay: moneda === actual.moneda ? "narrowSymbol" : "symbol"
+}).format(n);
+const fecha = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
+const hoy = () => new Date().toLocaleDateString("sv-SE");
+const suma = (lista) => lista.reduce((s, g) => s + (g.convertido ?? g.monto), 0); // en la moneda del viaje
+let convertidoManual = false; // true si escribiste tú el equivalente
+
+function crear(tag, texto, clase) {
+  const el = document.createElement(tag);
+  if (texto) el.textContent = texto;
+  if (clase) el.className = clase;
+  return el;
+}
+function fila(izq, der, clase = "") {
+  const el = crear("div", "", "fila " + clase);
+  el.append(crear("span", izq), crear("span", der));
+  return el;
+}
+function agrupar(lista, campo) {
+  return lista.reduce((g, x) => ((g[x[campo]] ||= []).push(x), g), {});
+}
+
+function mostrarViajes() {
+  actual = null;
+  $("vista-viaje").hidden = true;
+  $("vista-viajes").hidden = false;
+  $("carpetas").replaceChildren(...viajes.map((v) => {
+    const b = crear("button");
+    b.append(crear("strong", "📁 " + v.nombre));
+    b.append(crear("div", `${fecha(v.inicio)} – ${fecha(v.fin)}`, "suave"));
+    b.onclick = () => abrir(v);
+    return b;
+  }));
+  if (!viajes.length) $("carpetas").append(crear("p", "Aún no tienes viajes.", "suave"));
+}
+
+function abrir(v) {
+  actual = v;
+  $("vista-viajes").hidden = true;
+  $("vista-viaje").hidden = false;
+  limpiarFormulario();
+  pintar();
+}
+
+// Tipos de cambio de un servicio gratuito (fawazahmed0/currency-api).
+// Solo se le envían la moneda y la fecha, nunca tus gastos.
+const cambios = {}; // consultas ya hechas
+function buscarCambio(de, a, dia) {
+  const version = dia < hoy() ? dia : "latest";
+  const ruta = `v1/currencies/${de.toLowerCase()}.json`;
+  const clave = version + ruta;
+  cambios[clave] ||= fetch(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${version}/${ruta}`)
+    .then((r) => (r.ok ? r : fetch(`https://${version}.currency-api.pages.dev/${ruta}`)))
+    .then((r) => { if (!r.ok) throw new Error("sin datos"); return r.json(); })
+    .catch((e) => { delete cambios[clave]; throw e; });
+  return cambios[clave].then((datos) => datos[de.toLowerCase()][a.toLowerCase()]);
+}
+
+// Muestra el campo de equivalente solo si se paga en otra moneda y lo calcula.
+let consulta = 0; // para ignorar respuestas que llegan tarde
+async function actualizarConvertido() {
+  const esta = ++consulta;
+  const moneda = $("g-moneda").value, destino = actual.moneda, otra = moneda !== destino;
+  const texto = $("texto-convertido");
+  $("caja-convertido").hidden = !otra;
+  $("g-convertido").required = otra;
+  texto.textContent = `¿Cuánto es en ${destino}?`;
+  if (!otra || convertidoManual) return;
+  $("g-convertido").value = "";
+  const monto = Number($("g-monto").value), dia = $("g-fecha").value;
+  if (!monto || !dia) return;
+  texto.textContent = "Buscando el tipo de cambio…";
+  try {
+    const cambio = await buscarCambio(moneda, destino, dia);
+    if (esta !== consulta || convertidoManual) return;
+    $("g-convertido").value = (monto * cambio).toFixed(2);
+    texto.textContent = `Equivale en ${destino} (puedes corregirlo)`;
+  } catch {
+    if (esta !== consulta) return;
+    texto.textContent = `No encontré el cambio. Escribe cuánto es en ${destino}`;
+  }
+}
+
+function mostrarFormulario(visible) {
+  $("form-gasto").hidden = !visible;
+  $("abrir-gasto").hidden = visible;
+}
+
+function limpiarFormulario() {
+  editando = null;
+  $("form-gasto").reset();
+  const h = hoy();
+  $("g-fecha").value = h >= actual.inicio && h <= actual.fin ? h : actual.inicio;
+  $("titulo-form").textContent = "Agregar gasto";
+  $("guardar").textContent = "Agregar";
+  mostrarFormulario(false);
+  $("g-moneda").value = actual.gastos.at(-1)?.moneda ?? actual.moneda;
+  convertidoManual = false;
+  actualizarConvertido();
+}
+
+function editar(g) {
+  editando = g;
+  for (const c of ["titulo", "monto", "categoria", "fecha", "pago"]) $("g-" + c).value = g[c];
+  $("g-moneda").value = g.moneda ?? actual.moneda;
+  $("g-convertido").value = g.convertido ?? "";
+  convertidoManual = true;
+  actualizarConvertido();
+  convertidoManual = false;
+  $("titulo-form").textContent = "Editar gasto";
+  $("guardar").textContent = "Guardar cambios";
+  mostrarFormulario(true);
+  $("form-gasto").scrollIntoView({ behavior: "smooth" });
+}
+
+function pintar() {
+  const v = actual, total = suma(v.gastos), h = hoy();
+  // En un viaje en curso se divide por los días transcurridos; si no, por la duración total.
+  const enCurso = h >= v.inicio && h <= v.fin;
+  const dias = diasEntre(v.inicio, enCurso ? h : v.fin);
+  $("titulo").textContent = v.nombre;
+  $("fechas").textContent = `${fecha(v.inicio)} – ${fecha(v.fin)} · ${diasEntre(v.inicio, v.fin)} días`;
+  $("total").textContent = dinero(total);
+  $("promedio").textContent = dinero(total / dias);
+  $("base").textContent = enCurso ? `en ${dias} días transcurridos` : `en ${dias} días de viaje`;
+
+  const porCategoria = Object.entries(agrupar(v.gastos, "categoria")).sort((a, b) => suma(b[1]) - suma(a[1]));
+  let desde = 0;
+  const porciones = porCategoria.map(([c, l]) => {
+    const hasta = desde + (suma(l) / total) * 100;
+    const porcion = `${color(c)} ${desde}% ${hasta}%`;
+    desde = hasta;
+    return porcion;
+  });
+  const pastel = crear("div", "", "pastel");
+  pastel.style.background = `conic-gradient(${porciones.join(", ")})`;
+  pastel.setAttribute("role", "img");
+  pastel.setAttribute("aria-label", "Gráfico de gastos por categoría");
+  const leyenda = porCategoria.map(([c, l]) => {
+    const pct = (suma(l) / total).toLocaleString("es-ES", { style: "percent", maximumFractionDigits: 1 });
+    const f = fila(`${CATEGORIAS[c]} ${c}`, `${pct} · ${dinero(suma(l))}`);
+    const punto = crear("i", "", "punto");
+    punto.style.background = color(c);
+    f.prepend(punto);
+    f.firstChild.nextSibling.style.flex = "1";
+    return f;
+  });
+  $("categorias").replaceChildren(...(v.gastos.length ? [pastel, ...leyenda] : []));
+  if (!v.gastos.length) $("categorias").append(crear("span", "Aún no hay gastos.", "suave"));
+
+  const porDia = agrupar(v.gastos, "fecha");
+  $("dias").replaceChildren(...Object.keys(porDia).sort().reverse().map((d) => {
+    const caja = crear("div", "", "tarjeta");
+    caja.append(fila(fecha(d), dinero(suma(porDia[d])), "cabecera"));
+    for (const [c, lista] of Object.entries(agrupar([...porDia[d]].reverse(), "categoria"))) {
+      caja.append(crear("p", `${CATEGORIAS[c]} ${c}`, "grupo"));
+      for (const g of lista) {
+        const f = fila(`${g.titulo} · ${g.pago}`, g.convertido ? `${dinero(g.monto, g.moneda)} → ${dinero(g.convertido)}` : dinero(g.monto));
+        const lapiz = crear("button", "✏️"), basura = crear("button", "🗑️");
+        lapiz.title = "Editar";
+        basura.title = "Borrar";
+        lapiz.onclick = () => editar(g);
+        basura.onclick = () => {
+          if (!confirm(`¿Borrar "${g.titulo}"?`)) return;
+          v.gastos.splice(v.gastos.indexOf(g), 1);
+          guardar(); limpiarFormulario(); pintar();
+        };
+        f.append(lapiz, basura);
+        caja.append(f);
+      }
+    }
+    return caja;
+  }));
+}
+
+for (const [c, e] of Object.entries(CATEGORIAS)) $("g-categoria").add(new Option(`${e} ${c}`, c));
+
+for (const o of $("v-moneda").options) $("g-moneda").add(new Option(o.text, o.value));
+$("g-moneda").onchange = () => { convertidoManual = false; actualizarConvertido(); };
+$("g-monto").oninput = () => actualizarConvertido();
+$("g-fecha").onchange = () => actualizarConvertido();
+$("g-convertido").oninput = () => { convertidoManual = true; };
+
+$("v-inicio").onchange = () => { $("v-fin").min = $("v-inicio").value; };
+
+$("form-viaje").onsubmit = (ev) => {
+  ev.preventDefault();
+  const v = { nombre: $("v-nombre").value.trim(), inicio: $("v-inicio").value, fin: $("v-fin").value, moneda: $("v-moneda").value, gastos: [] };
+  if (v.fin < v.inicio) return alert("La fecha de término no puede ser anterior a la de comienzo.");
+  viajes.push(v);
+  guardar();
+  ev.target.reset();
+  abrir(v);
+};
+
+$("form-gasto").onsubmit = (ev) => {
+  ev.preventDefault();
+  const g = {};
+  for (const c of ["titulo", "monto", "categoria", "fecha", "pago"]) g[c] = $("g-" + c).value;
+  g.monto = Number(g.monto);
+  g.moneda = $("g-moneda").value;
+  g.convertido = g.moneda === actual.moneda ? null : Number($("g-convertido").value);
+  if (editando) Object.assign(editando, g);
+  else actual.gastos.push(g);
+  guardar(); limpiarFormulario(); pintar();
+};
+
+$("cancelar").onclick = limpiarFormulario;
+$("abrir-gasto").onclick = () => { mostrarFormulario(true); $("g-titulo").focus(); };
+$("volver").onclick = mostrarViajes;
+$("borrar-viaje").onclick = () => {
+  if (!confirm(`¿Borrar el viaje "${actual.nombre}" y todos sus gastos?`)) return;
+  viajes.splice(viajes.indexOf(actual), 1);
+  guardar(); mostrarViajes();
+};
+
+mostrarViajes();

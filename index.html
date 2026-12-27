@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis viajes</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <main>
+    <section id="vista-viajes">
+      <h1>✈️ Mis viajes</h1>
+      <div class="inicio">
+      <div id="carpetas" class="carpetas"></div>
+      <form id="form-viaje" class="tarjeta">
+        <h2>Nuevo viaje</h2>
+        <label>Destino <input id="v-nombre" required placeholder="Vietnam"></label>
+        <label>Fecha de comienzo <input id="v-inicio" type="date" required></label>
+        <label>Fecha de término <input id="v-fin" type="date" required></label>
+        <label>Moneda en que anotarás
+          <select id="v-moneda">
+            <option value="EUR">Euro (€)</option>
+            <option value="USD">Dólar (US$)</option>
+            <option value="AUD">Dólar australiano (A$)</option>
+            <option value="CLP">Peso chileno</option>
+            <option value="COP">Peso colombiano</option>
+            <option value="VND">Dong vietnamita (₫)</option>
+          </select>
+        </label>
+        <button>Crear viaje</button>
+      </form>
+      </div>
+    </section>
+
+    <section id="vista-viaje" hidden>
+      <button id="volver" class="secundario">← Mis viajes</button>
+      <h1 id="titulo"></h1>
+      <p id="fechas" class="suave"></p>
+      <div class="resumen">
+        <div class="tarjeta"><span class="suave">Total gastado</span><strong id="total"></strong></div>
+        <div class="tarjeta"><span class="suave">Promedio por día</span><strong id="promedio"></strong><small id="base" class="suave"></small></div>
+      </div>
+      <button type="button" id="abrir-gasto" class="mas" aria-label="Agregar gasto" aria-controls="form-gasto">+</button>
+      <form id="form-gasto" class="tarjeta" hidden>
+        <h2 id="titulo-form">Agregar gasto</h2>
+        <label>Título <input id="g-titulo" required placeholder="Pho en el mercado"></label>
+        <label>Monto <input id="g-monto" type="number" min="0.01" step="0.01" required></label>
+        <label>Moneda del pago <select id="g-moneda"></select></label>
+        <label id="caja-convertido" hidden><span id="texto-convertido"></span>
+          <input id="g-convertido" type="number" min="0.01" step="0.01"></label>
+        <label>Categoría <select id="g-categoria"></select></label>
+        <label>Fecha <input id="g-fecha" type="date" required></label>
+        <label>Pago <select id="g-pago"><option>Tarjeta de crédito</option><option>Efectivo</option></select></label>
+        <div class="botones">
+          <button id="guardar">Agregar</button>
+          <button type="button" id="cancelar" class="secundario">Cancelar</button>
+        </div>
+      </form>
+      <h2>Por categoría</h2>
+      <div id="categorias" class="tarjeta"></div>
+      <h2>Día a día</h2>
+      <div id="dias"></div>
+      <button id="borrar-viaje" class="secundario">Borrar este viaje</button>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

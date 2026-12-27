@@ -1,0 +1,35 @@
+:root { --marron: #3e2723; --rosado: #f4c9d6; --beige: #f5f0e6; --claro: #fffdf9; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--beige); color: var(--marron); font: 16px/1.4 Montserrat, system-ui, sans-serif; }
+main { max-width: 860px; margin: auto; padding: 16px; }
+.tarjeta { background: var(--claro); border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px #0001; }
+.suave { color: #6d5450; }
+#vista-viajes h1 { text-align: center; font-size: 2.75rem; margin: 24px 0 32px; }
+h2 { font-size: 1.1rem; margin: 12px 0 8px; }
+form { display: grid; gap: 10px; }
+label { display: grid; gap: 4px; font-size: .9rem; }
+input, select, button { font: inherit; padding: 9px; border-radius: 8px; border: 1px solid #d9c9c0; color: var(--marron); background: #fff; }
+button { background: var(--rosado); border: 0; cursor: pointer; font-weight: 600; }
+button.secundario { background: transparent; border: 1px solid var(--marron); }
+.botones { display: flex; gap: 8px; }
+.inicio { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 640px) { .inicio { grid-template-columns: 1fr; } }
+.carpetas { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.carpetas p { margin: 0; }
+.carpetas button { background: var(--claro); border-left: 6px solid var(--rosado); text-align: left; padding: 16px; box-shadow: 0 1px 3px #0001; font-weight: 400; }
+.carpetas strong { display: block; font-size: 19px; font-weight: 700; }
+.carpetas .suave { white-space: nowrap; font-size: 13px; margin-top: 4px; }
+.resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.resumen .tarjeta { display: grid; align-content: start; }
+.resumen strong { font-size: 1.6rem; overflow-wrap: anywhere; }
+.fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; }
+.fila > :first-child { flex: 1; }
+.cabecera { border-bottom: 2px solid var(--rosado); font-weight: 700; }
+.grupo { margin: 8px 0 0; font-size: .85rem; color: #6d5450; }
+.fila button { background: none; padding: 4px; }
+.pastel { width: 220px; aspect-ratio: 1; border-radius: 50%; margin: 4px auto 16px; }
+.fila > .punto { flex: 0 0 12px; height: 12px; border-radius: 3px; }
+#titulo { text-align: center; text-transform: uppercase; letter-spacing: .15em; font-size: clamp(2rem, 8vw, 3.25rem); line-height: 1.15; margin: 16px 0 4px; overflow-wrap: anywhere; }
+#fechas { text-align: center; margin-top: 0; }
+button.mas { display: block; width: 64px; height: 64px; border-radius: 50%; margin: 8px auto 16px; padding: 0; font-size: 2.25rem; line-height: 1; font-weight: 400; }
