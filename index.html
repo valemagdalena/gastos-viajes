@@ -22,8 +22,10 @@
       <form id="form-viaje" class="tarjeta">
         <h2>Nuevo viaje</h2>
         <label>Destino <input id="v-nombre" required placeholder="Vietnam"></label>
-        <label>Fecha de comienzo <input id="v-inicio" type="date" required></label>
-        <label>Fecha de término <input id="v-fin" type="date" required></label>
+        <div class="rango">
+          <label>Fecha de comienzo <input id="v-inicio" type="date" required></label>
+          <label>Fecha de término <input id="v-fin" type="date" required></label>
+        </div>
         <label>Moneda en que anotarás
           <select id="v-moneda">
             <option value="EUR">Euro (€)</option>

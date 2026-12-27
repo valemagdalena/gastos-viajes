@@ -17,6 +17,10 @@ button.secundario { background: transparent; border: 1px solid var(--marron); }
 .pasados h2 { text-align: center; }
 .lado, .lado form, .lado input, .lado select { min-width: 0; }
 .lado input, .lado select { width: 100%; }
+.rango { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rango label { align-content: end; }
+/* iPhone: sin esto las casillas de fecha se salen de su columna o quedan aplastadas */
+.rango input { -webkit-appearance: none; appearance: none; min-height: 42px; }
 .bilu { display: block; width: 100%; max-width: 200px; height: auto; margin: 0 auto 8px; }
 .saludo { text-align: center; font-weight: 700; margin: 0 0 12px; }
 .carpetas { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
