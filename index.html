@@ -19,6 +19,7 @@
       <div class="lado">
       <img class="bilu" src="img/bilu.svg" width="236" height="208" alt="Bilu, la mascota billetera">
       <p class="saludo">¿A dónde vamos ahora?</p>
+      <div id="actuales"></div>
       <form id="form-viaje" class="tarjeta">
         <h2>Nuevo viaje</h2>
         <label>Destino <input id="v-nombre" required placeholder="Vietnam"></label>
@@ -66,11 +67,11 @@
       <button type="button" id="abrir-gasto" class="mas" aria-label="Agregar gasto" aria-controls="form-gasto">+</button>
       <form id="form-gasto" class="tarjeta" hidden>
         <h2 id="titulo-form">Agregar gasto</h2>
-        <label>Título <input id="g-titulo" required placeholder="Pho en el mercado"></label>
-        <label>Monto <input id="g-monto" type="number" min="0.01" step="0.01" required></label>
+        <label>Monto <input id="g-monto" inputmode="decimal" autocomplete="off" required></label>
+        <label>Título (opcional) <input id="g-titulo" placeholder="Pho en el mercado"></label>
         <label>Moneda del pago <select id="g-moneda"></select></label>
         <label id="caja-convertido" hidden><span id="texto-convertido"></span>
-          <input id="g-convertido" type="number" min="0.01" step="0.01"></label>
+          <input id="g-convertido" inputmode="decimal" autocomplete="off"></label>
         <fieldset><legend>Categoría</legend><div id="g-categoria" class="categorias"></div></fieldset>
         <label>Fecha <input id="g-fecha" type="date" required></label>
         <fieldset><legend>Pago</legend><div id="g-pago" class="categorias"></div></fieldset>
@@ -78,10 +79,12 @@
           <button id="guardar">Agregar</button>
           <button type="button" id="cancelar" class="secundario">Cancelar</button>
         </div>
+        <button type="button" id="borrar-gasto" class="peligro" hidden>Borrar este gasto</button>
       </form>
       <h2>Por categoría</h2>
       <div id="categorias" class="tarjeta"></div>
       <h2>Día a día</h2>
+      <p id="pista" class="suave">Toca un gasto para editarlo o borrarlo.</p>
       <div id="dias"></div>
       <button id="borrar-viaje" class="secundario">Borrar este viaje</button>
     </section>

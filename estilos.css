@@ -35,7 +35,10 @@ button.secundario { background: transparent; border: 1px solid var(--marron); }
 .fila > :first-child { flex: 1; }
 .cabecera { border-bottom: 2px solid var(--rosado); font-weight: 700; }
 .grupo { margin: 8px 0 0; font-size: .85rem; color: #6d5450; }
-.fila button { background: none; padding: 4px; }
+button.fila.gasto { width: 100%; min-height: 48px; padding: 6px 0; background: none; border-radius: 0; text-align: left; font-weight: 400; }
+#borrar-gasto { margin: 8px auto 0; }
+button.peligro { background: #c62828; color: #fff; }
+#actuales h2 { text-align: center; margin: 0; }
 .pastel { width: 220px; aspect-ratio: 1; border-radius: 50%; margin: 4px auto 16px; }
 .fila > .punto { flex: 0 0 12px; height: 12px; border-radius: 3px; }
 #titulo { text-align: center; text-transform: uppercase; letter-spacing: .15em; font-size: clamp(2rem, 8vw, 3.25rem); line-height: 1.15; margin: 16px 0 4px; overflow-wrap: anywhere; }
